@@ -1,0 +1,352 @@
+[
+  {
+    "id": 1,
+    "text": "Scalar quantization compresses float32 vectors to int8, reducing memory usage by 4x with minimal accuracy loss. Each dimension is mapped from a continuous floating-point range to 256 discrete integer values between -128 and 127.",
+    "category": "quantization"
+  },
+  {
+    "id": 2,
+    "text": "Scalar quantization works by analyzing the distribution of values across all vectors in a collection and determining optimal min-max bounds. Values outside these bounds are clipped, and the remaining range is divided into 256 equal intervals.",
+    "category": "quantization"
+  },
+  {
+    "id": 3,
+    "text": "The quantile parameter in scalar quantization controls how outlier values are handled. A quantile of 0.99 means the most extreme 1% of values are excluded from the quantization bounds, preventing outliers from wasting the int8 value range.",
+    "category": "quantization"
+  },
+  {
+    "id": 4,
+    "text": "Scalar quantization offers the best balance between compression ratio and accuracy retention. With only 4x compression, it achieves approximately 99% of the original search quality while significantly reducing memory footprint and improving cache locality.",
+    "category": "quantization"
+  },
+  {
+    "id": 5,
+    "text": "Distance calculations using int8 values in scalar quantization are computationally simpler than float32 operations. Modern CPUs can process int8 arithmetic faster, leading to approximately 2x speedup in similarity computations during vector search.",
+    "category": "quantization"
+  },
+  {
+    "id": 6,
+    "text": "Binary quantization converts each vector dimension to a single bit: values greater than zero become 1, values less than or equal to zero become 0. This extreme simplification enables massive compression and blazing-fast distance computation.",
+    "category": "quantization"
+  },
+  {
+    "id": 7,
+    "text": "Binary quantization achieves 32x memory compression by reducing each 32-bit float to a single bit. A 1536-dimensional OpenAI vector shrinks from 6144 bytes to just 192 bytes, making it feasible to store millions of vectors in a few hundred megabytes.",
+    "category": "quantization"
+  },
+  {
+    "id": 8,
+    "text": "The speed gains from binary quantization come from CPU-optimized bitwise operations. XOR compares two binary vectors in one operation, and popcount tallies the matching bits instantly. These operations can be up to 40x faster than float32 distance calculations.",
+    "category": "quantization"
+  },
+  {
+    "id": 9,
+    "text": "Binary quantization works best with embedding models that have 1024 or more dimensions. Models like OpenAI text-embedding-ada-002 and Cohere embed-english-v2.0 show minimal accuracy loss because their high dimensionality compensates for the information lost during binarization.",
+    "category": "quantization"
+  },
+  {
+    "id": 10,
+    "text": "Product quantization splits high-dimensional vectors into smaller sub-vectors and maps each sub-vector to the nearest centroid from a trained codebook. The codebook is built using K-means clustering with K=256 centroids per sub-vector space.",
+    "category": "quantization"
+  },
+  {
+    "id": 11,
+    "text": "Product quantization can achieve up to 64x compression by representing each sub-vector with a single byte index pointing to its nearest centroid. This extreme compression makes it suitable for datasets where memory is the primary constraint.",
+    "category": "quantization"
+  },
+  {
+    "id": 12,
+    "text": "The training phase of product quantization involves running K-means clustering on sub-vectors from the dataset. Qdrant automates this process during indexing, but it adds overhead to the initial data ingestion compared to scalar or binary quantization.",
+    "category": "quantization"
+  },
+  {
+    "id": 13,
+    "text": "Product quantization has the highest accuracy loss among the three methods, retaining approximately 70% of search quality. The lossy nature of centroid approximation means that some similar vectors may appear in different positions after quantization.",
+    "category": "quantization"
+  },
+  {
+    "id": 14,
+    "text": "Oversampling is a technique used alongside quantization to retrieve more candidates than the desired top-K results. This compensates for precision loss by casting a wider net, increasing the chance that truly relevant vectors make it into the final result set.",
+    "category": "quantization"
+  },
+  {
+    "id": 15,
+    "text": "Rescoring re-evaluates the initial search candidates using the original full-precision vectors stored alongside the quantized ones. Although it reads the larger vectors, only a small number of candidates are rescored, keeping the process fast.",
+    "category": "quantization"
+  },
+  {
+    "id": 16,
+    "text": "When quantization is enabled in Qdrant, both the original and quantized vectors are stored. The original vectors are never deleted, which means you can always switch quantization methods or disable quantization entirely without data loss.",
+    "category": "quantization"
+  },
+  {
+    "id": 17,
+    "text": "Qdrant is an open-source vector database designed for high-performance similarity search. It supports multiple quantization methods, filtering, and can be deployed locally via Docker or in the cloud through Qdrant Cloud.",
+    "category": "vector-db"
+  },
+  {
+    "id": 18,
+    "text": "Qdrant supports real-time quantization configuration changes on existing collections. You can switch between scalar, product, and binary quantization, or disable quantization entirely, without re-ingesting data or rebuilding the index.",
+    "category": "vector-db"
+  },
+  {
+    "id": 19,
+    "text": "Vector databases like Qdrant, Pinecone, and Weaviate are purpose-built for storing and querying high-dimensional embeddings. They use specialized indexing structures like HNSW to enable millisecond-latency similarity search across millions of vectors.",
+    "category": "vector-db"
+  },
+  {
+    "id": 20,
+    "text": "Qdrant stores vectors with associated payloads containing metadata. These payloads can be used for filtering during search, allowing you to restrict results to specific categories, date ranges, or any other metadata attributes alongside vector similarity.",
+    "category": "vector-db"
+  },
+  {
+    "id": 21,
+    "text": "Milvus is another popular open-source vector database that supports multiple index types including IVF, HNSW, and SCANN. It offers built-in quantization support and is designed for billion-scale vector search across distributed clusters.",
+    "category": "vector-db"
+  },
+  {
+    "id": 22,
+    "text": "ChromaDB is a lightweight vector database optimized for AI applications and RAG pipelines. It provides simple APIs for embedding, storing, and querying documents, making it popular for prototyping and small-to-medium scale deployments.",
+    "category": "vector-db"
+  },
+  {
+    "id": 23,
+    "text": "pgvector extends PostgreSQL with vector similarity search capabilities. It supports exact and approximate nearest neighbor search using IVFFlat and HNSW indexes, enabling developers to add vector search to existing PostgreSQL deployments.",
+    "category": "vector-db"
+  },
+  {
+    "id": 24,
+    "text": "Weaviate is a vector database that combines vector search with traditional keyword search through hybrid retrieval. It supports multiple embedding modules and provides GraphQL and REST APIs for flexible data management and querying.",
+    "category": "vector-db"
+  },
+  {
+    "id": 25,
+    "text": "Retrieval-Augmented Generation combines a vector search retriever with a language model generator. The retriever finds relevant documents from a knowledge base, and the LLM generates grounded answers based on the retrieved context.",
+    "category": "rag"
+  },
+  {
+    "id": 26,
+    "text": "Naive RAG is the simplest form of retrieval-augmented generation: embed the query, search the vector store, and pass the top-K results directly to the LLM. It lacks advanced techniques like query rewriting, reranking, or multi-step retrieval.",
+    "category": "rag"
+  },
+  {
+    "id": 27,
+    "text": "Advanced RAG improves on naive RAG by adding query transformation, hybrid retrieval, cross-encoder reranking, and adaptive chunking. These techniques significantly improve retrieval precision and reduce hallucinated or irrelevant responses.",
+    "category": "rag"
+  },
+  {
+    "id": 28,
+    "text": "Chunking strategies in RAG systems determine how documents are split into pieces for embedding. Fixed-size chunking uses a constant token count, sentence-based splitting preserves grammatical boundaries, and semantic chunking groups topically coherent passages.",
+    "category": "rag"
+  },
+  {
+    "id": 29,
+    "text": "Query transformation techniques in RAG include query rewriting, decomposition, and HyDE (Hypothetical Document Embeddings). These methods improve retrieval by reformulating the user query to better match the embedding space of the document corpus.",
+    "category": "rag"
+  },
+  {
+    "id": 30,
+    "text": "Reranking in RAG pipelines uses a cross-encoder model to re-score the initial retrieval results. Unlike bi-encoder embedding search, cross-encoders jointly process the query and each candidate document for more accurate relevance scoring.",
+    "category": "rag"
+  },
+  {
+    "id": 31,
+    "text": "Agentic RAG uses AI agents to orchestrate multi-step retrieval and reasoning. Instead of a single retrieve-then-generate step, the agent can iteratively search, evaluate results, formulate follow-up queries, and synthesize answers from multiple sources.",
+    "category": "rag"
+  },
+  {
+    "id": 32,
+    "text": "Context window limitations in LLMs make RAG essential for large knowledge bases. Instead of stuffing all documents into the prompt, RAG selectively retrieves only the most relevant chunks, fitting within token limits while preserving answer quality.",
+    "category": "rag"
+  },
+  {
+    "id": 33,
+    "text": "OpenAI text-embedding-3-small produces 1536-dimensional vectors that capture rich semantic meaning. Each vector occupies 6 KB in float32 format, which scales to approximately 6 GB per million vectors in raw memory.",
+    "category": "embeddings"
+  },
+  {
+    "id": 34,
+    "text": "OpenAI text-embedding-3-large produces 3072-dimensional vectors with even richer semantic representation. The higher dimensionality provides better discrimination but doubles the memory footprint compared to the small model.",
+    "category": "embeddings"
+  },
+  {
+    "id": 35,
+    "text": "Sentence-transformers provides open-source models for generating text embeddings locally. Models like all-MiniLM-L6-v2 produce 384-dimensional vectors, while BAAI/bge-large-en-v1.5 produces 1024-dimensional vectors suitable for quantization demos.",
+    "category": "embeddings"
+  },
+  {
+    "id": 36,
+    "text": "The dimensionality of embeddings affects both search quality and resource requirements. Higher dimensions capture more nuanced semantic relationships but consume more memory and require more computation during similarity search.",
+    "category": "embeddings"
+  },
+  {
+    "id": 37,
+    "text": "Word2Vec pioneered dense word embeddings by training shallow neural networks to predict context words. While revolutionary, it produces a single static vector per word regardless of context, unlike modern transformer-based embeddings.",
+    "category": "embeddings"
+  },
+  {
+    "id": 38,
+    "text": "Embedding models are typically evaluated on retrieval benchmarks like MTEB (Massive Text Embedding Benchmark). This benchmark tests models across classification, clustering, retrieval, and semantic similarity tasks to provide a comprehensive quality score.",
+    "category": "embeddings"
+  },
+  {
+    "id": 39,
+    "text": "Multilingual embedding models like multilingual-e5-large can encode text from over 90 languages into a shared vector space. This enables cross-lingual retrieval where a query in one language matches documents in another.",
+    "category": "embeddings"
+  },
+  {
+    "id": 40,
+    "text": "HNSW (Hierarchical Navigable Small World) is a graph-based approximate nearest neighbor algorithm. It builds a multi-layer graph where each layer contains a subset of vectors, and search traverses from the sparse top layer down to the dense bottom layer.",
+    "category": "indexing"
+  },
+  {
+    "id": 41,
+    "text": "The HNSW algorithm requires many random reads during search traversal, making it heavily memory-dependent. Quantization reduces vector sizes, allowing more vectors to fit in RAM and reducing expensive disk accesses during graph traversal.",
+    "category": "indexing"
+  },
+  {
+    "id": 42,
+    "text": "HNSW has two key parameters: ef_construct controls index build quality and memory usage, while ef_search controls query-time accuracy and latency. Higher values improve recall but increase memory usage and search latency respectively.",
+    "category": "indexing"
+  },
+  {
+    "id": 43,
+    "text": "IVF (Inverted File Index) partitions the vector space into clusters using k-means and only searches the closest clusters during query time. This reduces the search scope but can miss relevant vectors in cluster boundary regions.",
+    "category": "indexing"
+  },
+  {
+    "id": 44,
+    "text": "FAISS by Meta provides optimized implementations of multiple indexing methods including flat, IVF, HNSW, and product quantization. It supports GPU acceleration and is widely used for large-scale similarity search in production systems.",
+    "category": "indexing"
+  },
+  {
+    "id": 45,
+    "text": "Google ScaNN uses anisotropic vector quantization to achieve state-of-the-art accuracy-speed tradeoffs. Unlike standard product quantization, it optimizes the quantization boundaries to minimize the maximum angular distortion between original and quantized vectors.",
+    "category": "indexing"
+  },
+  {
+    "id": 46,
+    "text": "Cosine similarity measures the cosine of the angle between two vectors, producing values from -1 to 1. It is the most common distance metric for text embeddings because it focuses on directional similarity rather than magnitude.",
+    "category": "metrics"
+  },
+  {
+    "id": 47,
+    "text": "Euclidean distance (L2 norm) measures the straight-line distance between two points in vector space. It is sensitive to vector magnitude, making it less ideal for text embeddings where vector norms can vary based on text length.",
+    "category": "metrics"
+  },
+  {
+    "id": 48,
+    "text": "Dot product similarity computes the sum of element-wise products between two vectors. When vectors are L2-normalized to unit length, dot product and cosine similarity produce identical rankings, though their actual score values differ.",
+    "category": "metrics"
+  },
+  {
+    "id": 49,
+    "text": "Hamming distance counts the number of positions where two binary vectors differ. It is the natural distance metric for binary-quantized vectors because it can be computed efficiently using XOR and popcount CPU instructions.",
+    "category": "metrics"
+  },
+  {
+    "id": 50,
+    "text": "Manhattan distance (L1 norm) sums the absolute differences across all dimensions. It is more robust to outliers than Euclidean distance but less commonly used in modern embedding search systems.",
+    "category": "metrics"
+  },
+  {
+    "id": 51,
+    "text": "Approximate nearest neighbor search trades exact results for dramatic speed improvements. By accepting a small probability of missing the true nearest neighbor, ANN algorithms can search billions of vectors in milliseconds rather than seconds.",
+    "category": "search-quality"
+  },
+  {
+    "id": 52,
+    "text": "Recall@K measures the fraction of true nearest neighbors that appear in the top-K results returned by an ANN search. A recall@10 of 0.95 means 95% of the actual 10 closest vectors are in the returned set.",
+    "category": "search-quality"
+  },
+  {
+    "id": 53,
+    "text": "The latency-accuracy tradeoff in vector search is controlled by both the index parameters and quantization settings. Increasing ef_search in HNSW improves recall but adds latency, while aggressive quantization reduces memory but may lower recall.",
+    "category": "search-quality"
+  },
+  {
+    "id": 54,
+    "text": "Exact nearest neighbor search using brute-force comparison guarantees perfect recall but has O(n) complexity for each query. For datasets beyond a few hundred thousand vectors, approximate methods become necessary for interactive-latency applications.",
+    "category": "search-quality"
+  },
+  {
+    "id": 55,
+    "text": "Quantization-aware search benchmarks should measure both recall and latency together. A quantization method that doubles speed but drops recall from 99% to 90% may be acceptable for recommendation systems but unsuitable for legal or medical document retrieval.",
+    "category": "search-quality"
+  },
+  {
+    "id": 56,
+    "text": "Memory-mapped storage (mmap) allows Qdrant to access vector data on disk as if it were in RAM. The operating system manages which pages are cached in physical memory, providing a balance between memory usage and access speed.",
+    "category": "production"
+  },
+  {
+    "id": 57,
+    "text": "io_uring is a Linux system call interface that enables asynchronous disk I/O with minimal overhead. Qdrant can use io_uring to speed up rescoring operations when original vectors are stored on disk, processing multiple disk reads in parallel.",
+    "category": "production"
+  },
+  {
+    "id": 58,
+    "text": "To minimize RAM usage in production, store only quantized vectors in memory and keep original vectors on disk. Enable rescoring with a moderate oversampling factor to maintain accuracy while benefiting from the reduced memory footprint.",
+    "category": "production"
+  },
+  {
+    "id": 59,
+    "text": "Horizontal scaling of vector search involves sharding the collection across multiple Qdrant nodes. Each shard holds a subset of vectors, and queries are fanned out to all shards with results merged and re-ranked at the coordinator level.",
+    "category": "production"
+  },
+  {
+    "id": 60,
+    "text": "Cost optimization for vector search infrastructure involves choosing the right quantization method based on your accuracy requirements, using on-disk storage for original vectors, and selecting instance types with high memory-to-CPU ratios.",
+    "category": "production"
+  },
+  {
+    "id": 61,
+    "text": "The transformer architecture uses self-attention mechanisms to process all positions in a sequence simultaneously. This parallelizable approach replaced recurrent networks and enabled the training of massive language models on GPU clusters.",
+    "category": "neural-networks"
+  },
+  {
+    "id": 62,
+    "text": "BERT introduced bidirectional pre-training for language representations. By training on masked language modeling and next sentence prediction, BERT produces context-aware embeddings that capture meaning from both left and right context.",
+    "category": "neural-networks"
+  },
+  {
+    "id": 63,
+    "text": "Attention mechanisms compute weighted sums of input representations, where weights are learned based on query-key compatibility. Multi-head attention applies this process in parallel across multiple subspaces, capturing diverse types of relationships.",
+    "category": "neural-networks"
+  },
+  {
+    "id": 64,
+    "text": "Fine-tuning pre-trained language models on domain-specific data improves their performance on specialized tasks. Techniques include full fine-tuning, LoRA (Low-Rank Adaptation), and prompt tuning, each with different computational costs and quality tradeoffs.",
+    "category": "neural-networks"
+  },
+  {
+    "id": 65,
+    "text": "Data compression techniques for vectors include lossless methods like gzip and lossy methods like quantization. In the context of vector search, lossy compression is preferred because small approximations in vector values have negligible impact on ranking quality.",
+    "category": "compression"
+  },
+  {
+    "id": 66,
+    "text": "Quantization error measures the difference between original and quantized vector representations. Scalar quantization typically introduces less than 1% error, binary quantization around 5%, and product quantization up to 30% depending on the compression ratio.",
+    "category": "compression"
+  },
+  {
+    "id": 67,
+    "text": "Vector normalization scales all vectors to unit length before storing them. This preprocessing step is required for cosine similarity to be equivalent to dot product, and it can improve the effectiveness of certain quantization methods.",
+    "category": "compression"
+  },
+  {
+    "id": 68,
+    "text": "PCA (Principal Component Analysis) can reduce embedding dimensionality before quantization. By projecting vectors onto their most informative components, PCA achieves lossy dimensionality reduction that complements the byte-level compression of quantization.",
+    "category": "compression"
+  },
+  {
+    "id": 69,
+    "text": "GPU-accelerated vector search offloads distance computations to graphics processors. While GPUs excel at brute-force batch similarity computation, graph-based indexes like HNSW are typically CPU-bound due to their irregular memory access patterns.",
+    "category": "production"
+  },
+  {
+    "id": 70,
+    "text": "When choosing a quantization method, consider your dataset size, accuracy requirements, and hardware budget. Scalar quantization is the safe default for most applications. Binary quantization excels with compatible high-dimensional models. Product quantization is best when memory is extremely constrained.",
+    "category": "quantization"
+  }
+]

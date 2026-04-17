@@ -1,6 +1,6 @@
 # Vector Quantization in RAG Systems — Hands-On Notebook
 
-A teaching notebook that demonstrates **Vector Quantization** techniques in a RAG (Retrieval-Augmented Generation) pipeline using **Qdrant** and **OpenAI embeddings**.
+A teaching notebook that demonstrates **Vector Quantization** techniques in a RAG (Retrieval-Augmented Generation) pipeline using **Qdrant** with support for both **OpenAI** and **open-source** embedding models.
 
 ## What You'll Learn
 
@@ -15,7 +15,7 @@ A teaching notebook that demonstrates **Vector Quantization** techniques in a RA
 
 - **Python 3.13+** with [uv](https://docs.astral.sh/uv/) package manager
 - **Docker** and **Docker Compose**
-- **OpenAI API key**
+- **OpenAI API key** (only if using OpenAI embedding provider)
 
 ## Quick Start
 
@@ -45,11 +45,22 @@ curl http://localhost:6333/collections
 cp .env.example .env
 ```
 
-Edit `.env` and set your OpenAI API key:
+Edit `.env` and choose your embedding provider:
+
+#### Option A: OpenAI (requires API key)
 
 ```
+EMBEDDING_PROVIDER=openai
 OPENAI_API_KEY=sk-your-actual-api-key-here
 ```
+
+#### Option B: Local open-source model (no API key needed)
+
+```
+EMBEDDING_PROVIDER=local
+```
+
+This uses `BAAI/bge-large-en-v1.5` (1024 dims) via `sentence-transformers`. The model downloads automatically on first run (~1.3 GB).
 
 ### 4. Launch the notebook
 
@@ -65,10 +76,26 @@ vector-quantization/
 ├── pyproject.toml               # Python dependencies (uv)
 ├── .env.example                 # Environment variable template
 ├── .env                         # Your local config (gitignored)
+├── data/
+│   └── documents.json           # Document corpus (70 docs, 10 categories)
 ├── notebooks/
 │   └── vector_quantization.ipynb # Main teaching notebook
 └── README.md
 ```
+
+### Adding More Documents
+
+Edit `data/documents.json` to add documents. Each entry needs `id`, `text`, and `category`:
+
+```json
+{
+  "id": 71,
+  "text": "Your document text here...",
+  "category": "your-category"
+}
+```
+
+More documents with overlapping topics create tighter vector clusters, making quantization effects more visible in comparisons.
 
 ## Notebook Contents
 
@@ -80,7 +107,7 @@ vector-quantization/
 | D | Binary Quantization | float32 → 1-bit, 32x compression, up to 40x speed |
 | E | Rescoring & Oversampling | Recover accuracy via two-stage search |
 | F | Disabling Quantization | Temporarily ignore quantization for comparison |
-| G | Performance Comparison | Side-by-side benchmark across all methods |
+| G | Performance Comparison | Multi-query benchmark across all methods |
 | H | Runtime Switching | Change quantization on existing collections |
 | I | Disk vs Memory Config | Production-ready RAM optimization |
 
@@ -92,10 +119,19 @@ vector-quantization/
 | Binary (1-bit) | 32x | ~40x faster | ~95% | Speed & memory critical |
 | Product (x32) | 32x | Slower indexing | ~70% | Maximum memory savings |
 
+## Embedding Providers
+
+| Provider | Model | Dimensions | Requires API Key |
+|----------|-------|-----------|-----------------|
+| OpenAI | text-embedding-3-small | 1536 | Yes |
+| Local | BAAI/bge-large-en-v1.5 | 1024 | No |
+
+Both models have 1024+ dimensions, making them suitable for all quantization methods including binary.
+
 ## Tech Stack
 
 - **Vector DB**: [Qdrant](https://qdrant.tech/) (local via Docker)
-- **Embeddings**: OpenAI `text-embedding-3-small` (1536 dimensions)
+- **Embeddings**: OpenAI or [sentence-transformers](https://www.sbert.net/) (configurable)
 - **Language**: Python 3.13
 - **Package Manager**: [uv](https://docs.astral.sh/uv/)
 
